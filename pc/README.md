@@ -94,7 +94,7 @@ Die Optionen gehen auch über Umgebungsvariablen: `DABLAB_BACKEND`, `DABLAB_SOUR
 - **YouTube** (für DVB-Videoquellen): `POST /api/youtube {url, max_height | quality}` → `{job}`; Runner `media youtube <url> --max-height N` lädt nach `runtime/media/video/`. `GET /api/youtube/<job>` bzw. `state.jobs[job]`: `{status: queued|running|done|error, percent, speed (B/s), eta_s, downloaded_bytes, total_bytes, file, title, duration_s, width, height, error}`. Abbildung der Runner-Werte: `downloading` → `running`, `finished` → `done` (endgültig erst mit dem Ergebnis auf stdout), `speed_bps` → `speed`. `GET /api/jobs` listet alle (die letzten 20 bleiben).
 - **Video-Upload**: `POST /api/upload?kind=video` (roh mit `name=` oder multipart) → `runtime/media/video/` (mp4, mkv, ts, m2ts, mpg, mpeg, avi, mov, webm); `/api/media` listet sie als `video/<name>` (Art `video`, mit ffprobe-Auflösung/Codec), `DELETE /api/media/video%2F<name>` löscht.
 
-- `GET /api/media`: Liste mit Dauer, Bitrate, Codec und Tags (Titel/Interpret/Album) aus **ffprobe** (`C:fmpegin` oder `wsl -d dablab -e ffprobe`). Das Sondieren läuft im Hintergrund; bis dahin `probed:false`. Cache `runtime/media_index.json`.
+- `GET /api/media`: Liste mit Dauer, Bitrate, Codec und Tags (Titel/Interpret/Album) aus **ffprobe** (`C:\ffmpeg\bin` oder `wsl -d dablab -e ffprobe`). Das Sondieren läuft im Hintergrund; bis dahin `probed:false`. Cache `runtime/media_index.json`.
 - `DELETE /api/media/<name>`: löscht die Datei und nennt Playlists, die sie verwenden (`playlists`) und ob die Konfiguration sie nennt (`in_config`).
 
 ## API-Kurzreferenz

@@ -1,6 +1,6 @@
 # Muxwright
 
-**Multi-standard test transmitter for the ADALM-Pluto (PlutoSDR).** One Pluto, one dashboard: DAB+, FM with RDS,
+**Multi-standard test transmitter for the ADALM-Pluto (PlutoSDR).** DAB+, FM with RDS,
 DVB-T, DVB-C, DVB-S/S2 (SD to UHD/HDR10), analogue PAL and amateur-radio DATV for QO-100 – with a monitoring receiver
 on the Pluto's own RX input, expected/actual reports and printable test records. Since Beta 0.3 also ATSC, ISDB-T/Tb,
 DTMB, J.83 B/C, NTSC-M/J, PAL-M/N and RBDS; since Beta 0.4 DVB-T2 (marked *untested* until verified with real
@@ -24,8 +24,8 @@ This repository contains the complete source. There are no binary releases here 
 
 ## Contents
 
-1. [What it does](#what-it-does)
-2. [How it works](#how-it-works)
+1. [Features](#features)
+2. [Architecture](#architecture)
 3. [Standards in detail](#standards-in-detail)
 4. [Hardware](#hardware)
 5. [Installation](#installation)
@@ -39,11 +39,11 @@ This repository contains the complete source. There are no binary releases here 
 
 ---
 
-## What it does
+## Features
 
 | | |
 |---|---|
-| **Many standards, one UI** | DAB/DAB+ (EN 300 401), FM stereo + RDS/RBDS (ITU-R BS.450 / IEC 62106 / NRSC-4-B), DVB-T (EN 300 744), DVB-C (EN 300 429, J.83 A/B/C), DVB-S/S2 (EN 300 421 / EN 302 307-1), PAL B/G, D/K, I, M, N and NTSC-M/J (ITU-R BT.470), ATSC 1.0 (A/53), ISDB-T/Tb (ARIB STD-B31 / ABNT NBR 15601), DTMB (GB 20600), DVB-T2 (EN 302 755) – the additions of Beta 0.3 and 0.4 are marked *untested* |
+| **Standards** | DAB/DAB+ (EN 300 401), FM stereo + RDS/RBDS (ITU-R BS.450 / IEC 62106 / NRSC-4-B), DVB-T (EN 300 744), DVB-C (EN 300 429, J.83 A/B/C), DVB-S/S2 (EN 300 421 / EN 302 307-1), PAL B/G, D/K, I, M, N and NTSC-M/J (ITU-R BT.470), ATSC 1.0 (A/53), ISDB-T/Tb (ARIB STD-B31 / ABNT NBR 15601), DTMB (GB 20600), DVB-T2 (EN 302 755) – the additions of Beta 0.3 and 0.4 are marked *untested* |
 | **Amateur radio DATV** | DVB-S2 on QO-100 (2401.5–2409.5 MHz uplink) and the 13 cm, 23 cm, 70 cm and 6 cm bands, 25–3500 kS/s, callsign enforced in SI tables |
 | **Monitoring receiver** | The Pluto's RX input decodes the transmitted signal: sync, SNR, services, RDS groups, PAL picture, DVB-S2 BBFRAME CRCs |
 | **Expected/actual reports** | Every configuration is rendered offline, decoded and compared line by line with the settings |
@@ -58,7 +58,7 @@ This repository contains the complete source. There are no binary releases here 
 
 | Feature | Details | Verification so far |
 |---|---|---|
-| **Fishball / PlutoSky 7010 support** | The Firmware page now asks which device you use: the original ADALM-Pluto (RAM test, backup, flash as before) or a Fishball/PlutoSky board (Zynq 7010, AD9363). For the Fishball, Muxwright ships an SD card image based on the [Tezuka firmware](https://github.com/F5OEO/tezuka_fw) by F5OEO with the Muxwright agent and on-device modulators added, and writes it to a FAT32 card: files already on the card are backed up first, every written file is verified (SHA-256), the board's flash is never touched | modulator self-test passed under ARM emulation; **not yet tested on real Fishball hardware** – feedback welcome |
+| **Fishball / PlutoSky 7010 support** | The Firmware page now asks which device you use: the original ADALM-Pluto (RAM test, backup, flash as before) or a Fishball/PlutoSky board (Zynq 7010, AD9363). For the Fishball, Muxwright ships an SD card image based on the [Tezuka firmware](https://github.com/F5OEO/tezuka_fw) by F5OEO with the Muxwright agent and on-device modulators added, and writes it to a FAT32 card: files already on the card are backed up first, every written file is verified (SHA-256), the board's flash is never touched | modulator self-test passed under ARM emulation; **not yet tested on real Fishball hardware** |
 | **English firmware log** | All messages of the firmware flasher are now in English | offline flasher test |
 
 ### New in Beta 0.7
@@ -92,9 +92,9 @@ This repository contains the complete source. There are no binary releases here 
 | **Teletext (PAL)** | VBI lines 7–22 and 320–335, 6.9375 Mbit/s NRZ at 66 % white; live mode carries all pages, the 160 ms still-picture loop only the pages that fit into 128 lines (≈ 5) | IQ → synchronous demodulation → slicer → libzvbi: 128/128 lines bit-exact for the loop (FFT and stream method) and the live encoder; *untested* on TVs |
 | **Image folder (infoscreen)** | Always sends the newest image of a folder (JPG/PNG/BMP/WebP, polled every 0.5 s); low-latency encoding (no B-frames/lookahead, 0.2 s mux delay, small TSDuck buffer) | new image visible in the preview after 0.9–2.6 s (measured); add the receiver's own delay |
 | **Programmes without audio** | Audio codec "none": TV programme with video only, e.g. 3–4 infoscreens on one DVB-C channel | PMT and decoder check without audio stream |
-| **AMD GPU encoder** | `h264_amf` / `hevc_amf` through the Windows FFmpeg, same sources as NVENC | *untested* – no AMD card in the lab, feedback welcome |
+| **AMD GPU encoder** | `h264_amf` / `hevc_amf` through the Windows FFmpeg, same sources as NVENC | *untested* – no AMD card in the lab |
 
-## How it works
+## Architecture
 
 ```
 ┌──────────────── Windows PC ────────────────┐       USB        ┌──────── ADALM-Pluto ────────┐
@@ -167,10 +167,9 @@ PAL test pattern as decoded by the Pluto's own RX input:
 | **PC** | Windows 10 (2004+) / 11, 64-bit, WSL2 (virtualisation enabled in the BIOS), 8 GB RAM. Any 2-core CPU for DAB+/FM/SD | 6 cores / 12 threads for HD H.264 (x264), 16 cores or an NVIDIA GPU with NVENC (Turing or newer) for UHD/HDR10 |
 | **Cabling** | SMA → F (satellite IF, plus a **DC block** – receivers feed 13/18 V) or SMA → IEC (DVB-T/C, FM, PAL), 20–50 dB of attenuators | RF shielding box for antenna tests |
 
-### What you need
+### Parts
 
-A PlutoSDR and a few RF parts for a cabled, shielded setup. The links below are affiliate links (Amazon, AliExpress) – they help fund
-the project, the price is the same for you.
+The links below are affiliate links (Amazon, AliExpress) – they help fund the project, the price is the same for you.
 
 | <a href="https://muxwright.com/go/pluto"><img src="https://muxwright.com/amzimg/pluto" width="170" alt="PlutoSDR-compatible SDR, 70 MHz – 6 GHz"></a> | <a href="https://muxwright.com/go/pluto-ali"><img src="https://muxwright.com/aliimg/pluto-ali" width="170" alt="PlutoSky R2 SDR, 70 MHz – 6 GHz"></a> |
 |:---:|:---:|
@@ -273,7 +272,7 @@ cd launcher
 python -m PyInstaller --noconfirm --clean build\DABLab.spec
 :: 2. Inno Setup script (installer/muxwright.iss, next to this repository) – needs Inno Setup 6 (winget: JRSoftware.InnoSetup)
 ::    and the firmware image pluto_fw/out/build3/pluto.frm from the firmware build (pluto_fw/README.md)
-python ..\installeruild.py
+python ..\installer\build.py
 ```
 
 `test/installer_e2e.py` installs the result silently into a scratch folder, creates a fresh WSL distribution, runs the
@@ -281,7 +280,7 @@ whole guided setup with Playwright and checks self-test, renders and DAB monitor
 
 ## API
 
-The dashboard talks to `pc/server.py` over plain JSON; everything it does you can script.
+The dashboard talks to `pc/server.py` over plain JSON; all endpoints can be scripted.
 
 | Endpoint | Purpose |
 |---|---|
@@ -345,7 +344,7 @@ transmitter muted (0 underflows). None of the Beta 0.3 and 0.4 additions has bee
 
 ## Credits
 
-Muxwright stands on the shoulders of many projects – the full list with links is in the setup wizard and at
+The full list with links is in the setup wizard and at
 [muxwright.com/danke.html](https://muxwright.com/danke.html). In particular: **Evariste Courjaud, F5OEO** (PlutoDVB2,
 libdvbmod, dvbsdr – the proof that DATV on the Pluto works), **Charles Brain, G4GUO**, the **BATC**, **AMSAT-DL**,
 **Ron Economos, W6RZ** (dtv-utils, gr-dtv), **Oleg Malyutin** (sdr_receiver_dvb_t2), **Christophe Jacquet** (PiFmRds), **Anthony96922** (MiniRDS),

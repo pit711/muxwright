@@ -6,7 +6,7 @@ Basis ist **plutosdr-fw v0.31** – dieselbe Generation wie die bisher installie
 Gerätekernel), ADI-Buildroot 2019.02.2, derselbe FPGA-Bitstream wie im Gerät. Neu sind libiio/iiod 0.25,
 `dablab-agent`, `iqplay`, NE10, iperf3, Echtzeit-/DMA-Tuning und die Einbindung der On-Device-Modulatoren.
 
-## Versionswahl und Begründung
+## Versionen
 
 | Komponente | Gerät (vorher) | diese Firmware | Begründung |
 |---|---|---|---|
@@ -80,7 +80,7 @@ Buildroot 20 min) mit 8 Kernen. FIT-Größe 9,6 MiB (mtd3 = 30 MiB).
 Versionsnachweis auf dem Gerät: `/opt/VERSIONS` (`device-fw v0.31-dablab.JJJJMMTT`, erscheint als iiod-Kontextattribut
 `fw_version`, also in `iio_info`), `uname -r` = `4.14.0-dablab-g387d584d434e-dirty`.
 
-## Test ohne Flashen: RAM-Boot per DFU
+## RAM-Boot per DFU
 
 Nachgewiesener Ablauf (mit dem Backup-Image `backup/mtd3_fit_backup.dfu` durchgeführt, Gerät kam mit
 `/proc/cmdline … earlyprintk` = `ramboot_verbose` hoch):
@@ -106,14 +106,16 @@ Freigabe. Geräteumgebung unverändert bis auf `fit_size` (9A8D53). Nachweise in
 **Vorbereitet: Build 4 `v0.31-dablab.20261023-b4`** (`out/pluto.frm` 819de8e8…) – PAL/zyklische Dateien über den Agent,
 Upload-Endpunkt, Modulator-Statusdurchreichung; RAM-Test ausstehend. Der geflashte Build 3 liegt in `out/build3/`.
 
-## Flashen (erst nach bestandenem RAM-Test)
+## Flashen
+
+Erst nach bestandenem RAM-Test.
 
 Weg A (Massenspeicher): `pluto.frm` auf das Laufwerk „PlutoSDR“ kopieren, Laufwerk auswerfen; das Gerät prüft Magic
 (`ITB PlutoSDR (ADALM-PLUTO)`) und md5, schreibt mtd3 und startet neu (LED blinkt schnell – nicht trennen).
 Weg B (DFU): `device_reboot sf` → `dfu-util -d 0456:b673,0456:b674 -a firmware.dfu -D out\pluto.dfu` → `-e`.
 U-Boot-Umgebung (mtd1) bleibt in beiden Fällen unangetastet (`fw_printenv` vorher/nachher vergleichen).
 
-## Recovery (zurück zum Backup)
+## Recovery
 
 - RAM-Boot verändert nichts: Kabel ziehen genügt.
 - Zurück zur Werksfirmware nach dem Flash (Weg A, Massenspeicher, ohne DFU): `backup\werk_v0.31-4-g9ceb.frm`

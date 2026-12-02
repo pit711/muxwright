@@ -351,12 +351,6 @@ Der UDP-Eingang füllt den Ring vor dem ersten Paket zur Hälfte vor (Jitter-Res
 verworfene Pakete, keine Stopfpakete nach der Vorfüllung, Füllstand stabil um 45–50 %, Unterlauf 0. Eigenempfang mit gr-dtv
 fehlerfrei (0 Diskontinuitäten). Am Fernseher als Programm „DABLAB Test“ empfangen.
 
-## Erkenntnisse aus dem Empfangstest (abgeschirmter Laboraufbau, Fernseher als Empfänger)
-
-Wichtigste Korrekturen aus dem Empfangstest: (1) `output.c` holt den libiio-Schreibzeiger nach jedem `iio_buffer_push()` neu;
-(2) `dvbt_mod`/`dvbc_mod` schalten ein fremdes AD9361-TX-FIR ab, wenn kein `--fir` angegeben ist; (3) Inhaltsprüfung am DAC
-immer per Eigenempfang (`tests/dvbt_analyze.py`, gr-dtv), nicht nur Takt und Unterlauf.
-
 ## dvbs_mod – DVB-S (EN 300 421)
 
 `dvbs_mod -i TS -o iio: --sr 22000000 --rate 1/2|2/3|3/4|5/6|7/8 --sps 1 --fir rrc22.fir --lo HZ` – Energieverwürfelung, RS(204,188),
