@@ -93,7 +93,7 @@ mit `F_SETPIPE_SZ`. Dazu kommen die DLS-Einfügerate von PadEnc (1,2 s) und das 
 | `rf.sample_rate`, `backoff_db` | `rate`, `digital_gain` aus einer Kalibriermessung (RMS bei Gain 1, je Modus und Rate gemessen, gespeichert in `cache/calib.json`). Ziel: RMS = −backoff dBFS |
 | `rf.cfr` | `[cfr] enabled=1`, `clip` = √Träger × 10^((backoff−0,5)/20), einstellbar über `rf.cfr_clip`, `rf.cfr_papr_db`, `rf.cfr_error_clip` |
 | `rf.channel/freq_hz/offset_hz/lo_offset_hz/atten_db/enabled` | Sache des PCs (Pluto). Der Runner benutzt `freq_hz` nur für FIG 0/21. Mit `live --shift-hz` kann er digital verschieben (numpy) |
-| Kapazität | Die Summe der CU (EEP-A 12/8/6/4·n, EEP-B 27/21/18/15·n, UEP nach Tabelle) wird vor dem Start gegen 864 CU geprüft. Bei Überschreitung gibt es einen klaren Fehler mit der Aufschlüsselung je Dienst |
+| Kapazität | Die Summe der CU (EEP-A 12/8/6/4·n, EEP-B 27/21/18/15·n, UEP nach Tabelle) wird vor dem Start gegen 864 CU geprüft. Bei Überschreitung gibt es einen Fehler mit der Aufschlüsselung je Dienst |
 
 ## Prüfbericht (`check`/`decode`)
 

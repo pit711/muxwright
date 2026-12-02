@@ -51,19 +51,19 @@ This repository contains the complete source. There are no binary releases here 
 | **Guided setup** | Device and firmware check, PC performance rating (CPU/NVENC), operating mode (lab / amateur radio), legal confirmations, component installation |
 | **Firmware flasher** | Verifies the bundled Pluto firmware, tests it in RAM first, backs up the running firmware, flashes only after confirmation |
 | **20 languages** | Dashboard, setup and website: de en fr es pt it nl pl cs sv ru uk tr ar hi zh ja ko id vi |
-| **Live preview** | Every transmitted TV programme as smooth video (about 12 frames/s) decoded from the finished transport stream, next to the picture received back through the Pluto's RX path – on the Regie tile and the programme page, enlarge with a click |
+| **Live preview** | Every transmitted TV programme as video (about 12 frames/s) decoded from the finished transport stream, next to the picture received back through the Pluto's RX path – on the Regie tile and the programme page, enlarge with a click |
 | **No codecs shipped** | FFmpeg, x264/x265, ODR-mmbTools with FDK-AAC, TSDuck and welle-cli are installed by the user from the official sources (see [Licences and codecs](#licences-and-codecs)) |
 
 ### New in Beta 0.7.1
 
-| Feature | Details | Verification so far |
+| Feature | Details | Tested |
 |---|---|---|
 | **Fishball / PlutoSky 7010 support** | The Firmware page now asks which device you use: the original ADALM-Pluto (RAM test, backup, flash as before) or a Fishball/PlutoSky board (Zynq 7010, AD9363). For the Fishball, Muxwright ships an SD card image based on the [Tezuka firmware](https://github.com/F5OEO/tezuka_fw) by F5OEO with the Muxwright agent and on-device modulators added, and writes it to a FAT32 card: files already on the card are backed up first, every written file is verified (SHA-256), the board's flash is never touched | modulator self-test passed under ARM emulation; **not yet tested on real Fishball hardware** |
 | **English firmware log** | All messages of the firmware flasher are now in English | offline flasher test |
 
 ### New in Beta 0.7
 
-| Feature | Details | Verification so far |
+| Feature | Details | Tested |
 |---|---|---|
 | **HbbTV in the broadcast signal** | DSM-CC object carousel (DSI/DII/DDB, BIOP) on its own PID per TV programme, `hbbtv.transport: "carousel"`; the TV needs no internet. Module versions follow the content, so TVs never keep stale files. Available for DVB-T, DVB-T2, DVB-C (Annex A) and DVB-S/S2 | `tsp -P dsmcc` and the built-in check reassemble every file; DVB-C and DVB-S/S2 checks green; on an LG OLED (webOS 4.5) over DVB-T2 |
 | **TV portal (red button)** | Built-in app: weather (Open-Meteo, MET Norway as fallback), DWD rain radar, RSS news, programme list with switching, LAN video library, picture gallery, info page, live window; app language auto/de/en | all pages on an LG OLED (webOS 4.5, Chrome 53) |
@@ -74,7 +74,7 @@ This repository contains the complete source. There are no binary releases here 
 
 ### New in Beta 0.6
 
-| Feature | Details | Verification so far |
+| Feature | Details | Tested |
 |---|---|---|
 | **Monitoring receiver (RX picture)** | While the preview is open, the Pluto's RX path captures ~1.8 s at the TX channel (`iio_readdev`, 4 M-sample blocks), transferred over USB via a short-lived HTTP server, decoded with GNU Radio gr-dtv (DVB-T) or the DVB-C/S decoders; first keyframe per programme, RX gain tracks clipping | live on a Pluto (K21, 64-QAM 2/3): picture every ~48 s, 0 transport errors, 0 DAC underflows |
 | **MER and constellation** | Equalised data cells tapped after gr-dtv's reference-signal block; robust MER estimate (DC carriers of the zero-IF receiver and outlier cells excluded and reported), constellation in the preview and the test protocol | 27.9–28.6 dB on the Pluto; 34.3 dB in the IQ loopback of the installer test |
@@ -86,7 +86,7 @@ This repository contains the complete source. There are no binary releases here 
 
 ### New in Beta 0.5
 
-| Feature | Details | Verification so far |
+| Feature | Details | Tested |
 |---|---|---|
 | **Teletext (DVB)** | EN 300 472 teletext stream (stream type 0x06, `teletext_descriptor`) in the PMT of every selected programme, ≈ 90 kbit/s; pages from the dashboard editor (40×23 with colour tags, Fastext links), from a folder of `.tti`/`.txt` files (re-read every 2 s) and an automatic index page 100; rolling clock in the header, German/English national character set | decoded with libzvbi (FFmpeg `libzvbi_teletextdec`) from the multiplexed, regulated stream incl. umlauts; *untested* on TVs |
 | **Teletext (PAL)** | VBI lines 7–22 and 320–335, 6.9375 Mbit/s NRZ at 66 % white; live mode carries all pages, the 160 ms still-picture loop only the pages that fit into 128 lines (≈ 5) | IQ → synchronous demodulation → slicer → libzvbi: 128/128 lines bit-exact for the loop (FFT and stream method) and the live encoder; *untested* on TVs |
@@ -116,7 +116,7 @@ This repository contains the complete source. There are no binary releases here 
   NEON, bit-identical to the C reference and to gr-dtv. 8k/64-QAM/7/8 runs at real-time factor 1.00 with 55–67 % load
   per Cortex-A9 core; DVB-S2 QPSK reaches 27 MBd on one core (limit set to 22 MBd for headroom, 8PSK 15 MBd).
 * **Firmware** (`pluto_fw`): plutosdr-fw v0.31 base (Buildroot 2019.02, Linux 4.14, stock FPGA bitstream),
-  libiio/iiod 0.25, real-time and DMA tuning, the modulators, `iqplay` and a small HTTP device agent. U-Boot, the
+  libiio/iiod 0.25, real-time and DMA tuning, the modulators, `iqplay` and an HTTP device agent. U-Boot, the
   U-Boot environment and the AD9364 unlock are never touched. The image can be booted from RAM via DFU before flashing.
 * **Safety.** The server starts with −89.75 dB, `--min-atten` enforces a floor, the dashboard has one emergency stop,
   the attenuation read-back is verified every 2 s, and transmitting is refused until the setup (legal confirmations,
@@ -137,7 +137,7 @@ This repository contains the complete source. There are no binary releases here 
 
 **New in Beta 0.3 and 0.4 – not yet tested with real receivers (marked *untested* in the dashboard):**
 
-| Standard | Output path | Key parameters | Verification so far |
+| Standard | Output path | Key parameters | Tested |
 |---|---|---|---|
 | **DVB-T2** (0.4) | Pluto ARM, 9.143 MS/s at 8 MHz | T2-base, SISO, one PLP; 1K–32K normal/extended, QPSK–256-QAM, code rates 1/2–5/6, all guard intervals and PP1–PP8 (combinations checked against EN 302 755 Tab. 58), rotated constellations, 5–8 MHz; profile Germany 32K 64-QAM 2/3 GI 19/256 PP4 (27.3 Mbit/s) and a light profile 8K 64-QAM 3/5 (22.3 Mbit/s); NIT with T2 delivery descriptor | every stage bit-exact against gr-dtv, loopback through two independent receivers without packet errors |
 | **ATSC 1.0** | Pluto ARM, 10.762 MS/s (1 sample/symbol) | 8-VSB, 19.39 Mbit/s, PSIP: MGT, TVCT (virtual channels major.minor), STT; MPEG-2 + AC-3; channels A2–A69 | symbols bit-exact against gr-dtv, loopback through gr-dtv `atsc_rx` without packet errors |
@@ -169,7 +169,7 @@ PAL test pattern as decoded by the Pluto's own RX input:
 
 ### Parts
 
-The links below are affiliate links (Amazon, AliExpress) – they help fund the project, the price is the same for you.
+The links below are affiliate links (Amazon, AliExpress).
 
 | <a href="https://muxwright.com/go/pluto"><img src="https://muxwright.com/amzimg/pluto" width="170" alt="PlutoSDR-compatible SDR, 70 MHz – 6 GHz"></a> | <a href="https://muxwright.com/go/pluto-ali"><img src="https://muxwright.com/aliimg/pluto-ali" width="170" alt="PlutoSky R2 SDR, 70 MHz – 6 GHz"></a> |
 |:---:|:---:|
@@ -196,7 +196,7 @@ The full list of adapters, attenuators and QO-100 gear is on the [hardware page]
    (no administrator rights needed; ~82 MB) and compare the SHA-256 shown on the download page.
 2. Start Muxwright – a console window (the server) opens and the dashboard appears in your browser at
    `http://127.0.0.1:8792/`. Closing the console mutes the Pluto and stops the server.
-3. The **guided setup** walks you through: device and firmware check → PC performance → operating mode (lab or
+3. The **guided setup** covers: device and firmware check → PC performance → operating mode (lab or
    amateur radio with callsign) → legal confirmations → **components**. Each component (Linux environment, FFmpeg,
    TSDuck, ODR-mmbTools, welle-cli + redsea, modulators, optional yt-dlp and a Windows FFmpeg for NVENC) shows its
    licence and source; one click per component builds it from the official sources in the WSL distribution
@@ -207,7 +207,7 @@ The full list of adapters, attenuators and QO-100 gear is on the [hardware page]
    write the SD card image to a FAT32 microSD card instead; without the card the board starts its previous firmware.
 
 If WSL is missing entirely, run `wsl --install --no-distribution` once as administrator and reboot; the setup
-handles the rest. Useful start options: `Muxwright.exe --min-atten 40` (never louder than 40 dB attenuation),
+handles the rest. Start options: `Muxwright.exe --min-atten 40` (never louder than 40 dB attenuation),
 `--lan` (dashboard reachable in your network), `--port 8792`, `--uri usb:` / `--uri ip:192.168.2.1`,
 `--wsl-distro <name>`.
 
@@ -280,7 +280,7 @@ whole guided setup with Playwright and checks self-test, renders and DAB monitor
 
 ## API
 
-The dashboard talks to `pc/server.py` over plain JSON; all endpoints can be scripted.
+The dashboard talks to `pc/server.py` over JSON; all endpoints can be scripted.
 
 | Endpoint | Purpose |
 |---|---|
@@ -346,7 +346,7 @@ transmitter muted (0 underflows). None of the Beta 0.3 and 0.4 additions has bee
 
 The full list with links is in the setup wizard and at
 [muxwright.com/danke.html](https://muxwright.com/danke.html). In particular: **Evariste Courjaud, F5OEO** (PlutoDVB2,
-libdvbmod, dvbsdr – the proof that DATV on the Pluto works), **Charles Brain, G4GUO**, the **BATC**, **AMSAT-DL**,
+libdvbmod, dvbsdr), **Charles Brain, G4GUO**, the **BATC**, **AMSAT-DL**,
 **Ron Economos, W6RZ** (dtv-utils, gr-dtv), **Oleg Malyutin** (sdr_receiver_dvb_t2), **Christophe Jacquet** (PiFmRds), **Anthony96922** (MiniRDS),
 **Bastian Bloessl** (gr-rds), **Opendigitalradio** (ODR-mmbTools), **Thierry Lelégard** (TSDuck),
 **Albrecht Lohöfener** (welle.io), **Oona Räisänen, OH2EIQ** (redsea), **Analog Devices** (plutosdr-fw, libiio),
